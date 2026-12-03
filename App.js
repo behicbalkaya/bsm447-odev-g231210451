@@ -1,38 +1,76 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
-export default function App() {
+import ListScreen from './src/screens/ListScreen';
+import DetailScreen from './src/screens/DetailScreen';
+import SavedScreen from './src/screens/SavedScreen';
+
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+
+function MainTabs() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Kripto Para Takibi</Text>
-      <Text style={styles.subtitle}>BSM447 · K20-a · TL ile ilk 30</Text>
-      <Text style={styles.meta}>G231210451</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: '#ffffff' },
+        headerTitleStyle: { fontWeight: '700', color: '#0f172a' },
+        tabBarActiveTintColor: '#0f172a',
+        tabBarInactiveTintColor: '#64748b',
+        tabBarIcon: ({ focused, color, size }) => {
+          const iconName =
+            route.name === 'List'
+              ? focused
+                ? 'stats-chart'
+                : 'stats-chart-outline'
+              : focused
+                ? 'bookmark'
+                : 'bookmark-outline';
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen
+        name="List"
+        component={ListScreen}
+        options={{ title: 'Liste' }}
+      />
+      <Tab.Screen
+        name="Saved"
+        component={SavedScreen}
+        options={{ title: 'Kaydedilenler' }}
+      />
+    </Tab.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: '#475569',
-    marginBottom: 4,
-  },
-  meta: {
-    fontSize: 13,
-    color: '#64748b',
-  },
-});
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <Stack.Navigator
+          screenOptions={{
+            headerStyle: { backgroundColor: '#ffffff' },
+            headerTitleStyle: { fontWeight: '700', color: '#0f172a' },
+            headerTintColor: '#0f172a',
+          }}
+        >
+          <Stack.Screen
+            name="MainTabs"
+            component={MainTabs}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Detail"
+            component={DetailScreen}
+            options={{ title: 'Detay', headerBackTitle: 'Geri' }}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
+  );
+}
