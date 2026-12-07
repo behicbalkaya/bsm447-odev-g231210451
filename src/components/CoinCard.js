@@ -1,18 +1,10 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-function formatTryPrice(price) {
-  if (typeof price !== 'number' || Number.isNaN(price)) {
-    return '-';
-  }
-
-  const maxDigits = price < 1 ? 4 : 2;
-  return `${price.toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: maxDigits,
-  })} ₺`;
-}
+import { formatChangePercent, formatTryPrice } from '../utils/formatters';
 
 export default function CoinCard({ coin, onPress }) {
+  const change = formatChangePercent(coin.price_change_percentage_24h);
+
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
@@ -31,7 +23,12 @@ export default function CoinCard({ coin, onPress }) {
         </Text>
       </View>
 
-      <Text style={styles.price}>{formatTryPrice(coin.current_price)}</Text>
+      <View style={styles.priceContainer}>
+        <Text style={styles.price}>{formatTryPrice(coin.current_price)}</Text>
+        <Text style={[styles.change, { color: change.color }]}>
+          {change.text}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -79,9 +76,17 @@ const styles = StyleSheet.create({
     color: '#64748b',
     marginTop: 2,
   },
+  priceContainer: {
+    alignItems: 'flex-end',
+  },
   price: {
     fontSize: 15,
     fontWeight: '700',
     color: '#0f172a',
+  },
+  change: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
   },
 });
