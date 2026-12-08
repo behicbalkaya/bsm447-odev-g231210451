@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -10,11 +11,15 @@ import {
 } from 'react-native';
 
 import CoinCard from '../components/CoinCard';
+import RecentSearches from '../components/RecentSearches';
 import { fetchCoins } from '../services/coinApi';
+
+const MAX_RECENT_SEARCHES = 5;
 
 export default function ListScreen({ navigation }) {
   const [coins, setCoins] = useState([]);
   const [query, setQuery] = useState('');
+  const [recentSearches, setRecentSearches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -35,6 +40,32 @@ export default function ListScreen({ navigation }) {
     loadCoins();
   }, []);
 
+  const addRecentSearch = (rawTerm) => {
+    const cleaned = rawTerm.trim();
+    if (!cleaned) {
+      return;
+    }
+
+    const lower = cleaned.toLocaleLowerCase('tr-TR');
+    setRecentSearches((prev) => {
+      const withoutDuplicate = prev.filter(
+        (item) => item.toLocaleLowerCase('tr-TR') !== lower
+      );
+      return [cleaned, ...withoutDuplicate].slice(0, MAX_RECENT_SEARCHES);
+    });
+  };
+
+  const handleSearchSubmit = () => {
+    addRecentSearch(query);
+    Keyboard.dismiss();
+  };
+
+  const handleSelectRecent = (term) => {
+    setQuery(term);
+    addRecentSearch(term);
+    Keyboard.dismiss();
+  };
+
   const normalizedQuery = query.trim().toLocaleLowerCase('tr-TR');
   const filteredCoins = normalizedQuery
     ? coins.filter((coin) => {
@@ -47,6 +78,9 @@ export default function ListScreen({ navigation }) {
     : coins;
 
   const handleSelectCoin = (coin) => {
+    if (query.trim()) {
+      addRecentSearch(query);
+    }
     navigation.navigate('Detail', { coin });
   };
 
@@ -79,11 +113,21 @@ export default function ListScreen({ navigation }) {
           placeholderTextColor="#94a3b8"
           value={query}
           onChangeText={setQuery}
+          onSubmitEditing={handleSearchSubmit}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
         />
+        <Pressable style={styles.searchButton} onPress={handleSearchSubmit}>
+          <Text style={styles.searchButtonText}>Ara</Text>
+        </Pressable>
       </View>
+
+      <RecentSearches
+        searches={recentSearches}
+        activeQuery={query}
+        onSelect={handleSelectRecent}
+      />
 
       <FlatList
         data={filteredCoins}
@@ -109,11 +153,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#f8fafc',
   },
   searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     paddingHorizontal: 14,
     paddingTop: 12,
-    paddingBottom: 6,
+    paddingBottom: 8,
   },
   searchInput: {
+    flex: 1,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#cbd5e1',
@@ -122,6 +170,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 15,
     color: '#0f172a',
+  },
+  searchButton: {
+    backgroundColor: '#0f172a',
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 10,
+  },
+  searchButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   listContent: {
     paddingBottom: 12,
