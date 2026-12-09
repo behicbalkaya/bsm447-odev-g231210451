@@ -39,6 +39,11 @@ export function formatCompactNumber(value) {
   return value.toLocaleString('tr-TR');
 }
 
+export function formatCompactTry(value) {
+  const formatted = formatCompactNumber(value);
+  return formatted === '-' ? '-' : `${formatted} ₺`;
+}
+
 export function formatChangePercent(percent) {
   if (typeof percent !== 'number' || Number.isNaN(percent)) {
     return {
