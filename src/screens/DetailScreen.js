@@ -1,10 +1,20 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import {
   formatChangePercent,
   formatCompactTry,
   formatTryPrice,
 } from '../utils/formatters';
+import { isCoinSaved, removeCoin, saveCoin } from '../utils/storage';
 
 function InfoRow({ label, value, valueColor }) {
   return (
@@ -19,6 +29,27 @@ function InfoRow({ label, value, valueColor }) {
 
 export default function DetailScreen({ route }) {
   const coin = route.params?.coin;
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkSavedStatus() {
+      if (!coin?.id) {
+        return;
+      }
+      const status = await isCoinSaved(coin.id);
+      if (active) {
+        setSaved(status);
+      }
+    }
+
+    checkSavedStatus();
+    return () => {
+      active = false;
+    };
+  }, [coin?.id]);
 
   if (!coin) {
     return (
@@ -27,6 +58,25 @@ export default function DetailScreen({ route }) {
       </View>
     );
   }
+
+  const handleToggleSave = async () => {
+    if (saving) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+      if (saved) {
+        await removeCoin(coin.id);
+        setSaved(false);
+      } else {
+        await saveCoin(coin);
+        setSaved(true);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const change = formatChangePercent(coin.price_change_percentage_24h);
   const badgeBackground =
@@ -58,7 +108,9 @@ export default function DetailScreen({ route }) {
         <View style={styles.priceSection}>
           <Text style={styles.priceLabel}>Güncel Fiyat</Text>
           <Text style={styles.price}>{formatTryPrice(coin.current_price)}</Text>
-          <View style={[styles.changeBadge, { backgroundColor: badgeBackground }]}>
+          <View
+            style={[styles.changeBadge, { backgroundColor: badgeBackground }]}
+          >
             <Text style={[styles.changeBadgeText, { color: change.color }]}>
               24s Değişim: {change.text}
             </Text>
@@ -69,16 +121,10 @@ export default function DetailScreen({ route }) {
       <View style={styles.detailsCard}>
         <Text style={styles.sectionTitle}>Piyasa Verileri (24 Saat)</Text>
 
-        <InfoRow
-          label="24s En Yüksek"
-          value={formatTryPrice(coin.high_24h)}
-        />
+        <InfoRow label="24s En Yüksek" value={formatTryPrice(coin.high_24h)} />
         <View style={styles.divider} />
 
-        <InfoRow
-          label="24s En Düşük"
-          value={formatTryPrice(coin.low_24h)}
-        />
+        <InfoRow label="24s En Düşük" value={formatTryPrice(coin.low_24h)} />
         <View style={styles.divider} />
 
         <InfoRow
@@ -99,6 +145,25 @@ export default function DetailScreen({ route }) {
           value={formatCompactTry(coin.total_volume)}
         />
       </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.saveButton,
+          saved ? styles.removeButton : styles.addButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={handleToggleSave}
+        disabled={saving}
+      >
+        <Ionicons
+          name={saved ? 'bookmark' : 'bookmark-outline'}
+          size={20}
+          color="#ffffff"
+        />
+        <Text style={styles.saveButtonText}>
+          {saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -201,6 +266,7 @@ const styles = StyleSheet.create({
     padding: 18,
     borderWidth: 1,
     borderColor: '#e2e8f0',
+    marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 15,
@@ -226,5 +292,27 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: '#f1f5f9',
+  },
+  saveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  addButton: {
+    backgroundColor: '#0f172a',
+  },
+  removeButton: {
+    backgroundColor: '#dc2626',
+  },
+  buttonPressed: {
+    opacity: 0.85,
+  },
+  saveButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

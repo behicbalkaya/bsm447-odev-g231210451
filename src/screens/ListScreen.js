@@ -13,6 +13,7 @@ import {
 import CoinCard from '../components/CoinCard';
 import RecentSearches from '../components/RecentSearches';
 import { fetchCoins } from '../services/coinApi';
+import { getRecentSearches, saveRecentSearches } from '../utils/storage';
 
 const MAX_RECENT_SEARCHES = 5;
 
@@ -38,6 +39,7 @@ export default function ListScreen({ navigation }) {
 
   useEffect(() => {
     loadCoins();
+    getRecentSearches().then(setRecentSearches);
   }, []);
 
   const addRecentSearch = (rawTerm) => {
@@ -47,12 +49,12 @@ export default function ListScreen({ navigation }) {
     }
 
     const lower = cleaned.toLocaleLowerCase('tr-TR');
-    setRecentSearches((prev) => {
-      const withoutDuplicate = prev.filter(
-        (item) => item.toLocaleLowerCase('tr-TR') !== lower
-      );
-      return [cleaned, ...withoutDuplicate].slice(0, MAX_RECENT_SEARCHES);
-    });
+    const withoutDuplicate = recentSearches.filter(
+      (item) => item.toLocaleLowerCase('tr-TR') !== lower
+    );
+    const updated = [cleaned, ...withoutDuplicate].slice(0, MAX_RECENT_SEARCHES);
+    setRecentSearches(updated);
+    saveRecentSearches(updated);
   };
 
   const handleSearchSubmit = () => {
