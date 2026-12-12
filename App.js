@@ -36,7 +36,7 @@ function MainTabs() {
       <Tab.Screen
         name="List"
         component={ListScreen}
-        options={{ title: 'Liste' }}
+        options={{ title: 'Liste', headerTitle: 'Kripto Takip TL' }}
       />
       <Tab.Screen
         name="Saved"

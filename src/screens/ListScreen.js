@@ -57,17 +57,6 @@ export default function ListScreen({ navigation }) {
     saveRecentSearches(updated);
   };
 
-  const handleSearchSubmit = () => {
-    addRecentSearch(query);
-    Keyboard.dismiss();
-  };
-
-  const handleSelectRecent = (term) => {
-    setQuery(term);
-    addRecentSearch(term);
-    Keyboard.dismiss();
-  };
-
   const normalizedQuery = query.trim().toLocaleLowerCase('tr-TR');
   const filteredCoins = normalizedQuery
     ? coins.filter((coin) => {
@@ -79,9 +68,28 @@ export default function ListScreen({ navigation }) {
       })
     : coins;
 
+  const handleSearchSubmit = () => {
+    const cleaned = query.trim();
+    if (!cleaned) {
+      Keyboard.dismiss();
+      return;
+    }
+
+    const termToSave =
+      filteredCoins.length === 1 ? filteredCoins[0].name : cleaned;
+    addRecentSearch(termToSave);
+    Keyboard.dismiss();
+  };
+
+  const handleSelectRecent = (term) => {
+    setQuery(term);
+    addRecentSearch(term);
+    Keyboard.dismiss();
+  };
+
   const handleSelectCoin = (coin) => {
     if (query.trim()) {
-      addRecentSearch(query);
+      addRecentSearch(coin.name);
     }
     navigation.navigate('Detail', { coin });
   };
