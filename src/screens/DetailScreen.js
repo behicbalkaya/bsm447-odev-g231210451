@@ -93,7 +93,15 @@ export default function DetailScreen({ route }) {
     >
       <View style={styles.headerCard}>
         <View style={styles.headerTop}>
-          <Image source={{ uri: coin.image }} style={styles.logo} />
+          {coin.image ? (
+            <Image source={{ uri: coin.image }} style={styles.logo} />
+          ) : (
+            <View style={[styles.logo, styles.logoPlaceholder]}>
+              <Text style={styles.logoPlaceholderText}>
+                {(coin.symbol || coin.name || '?').charAt(0).toUpperCase()}
+              </Text>
+            </View>
+          )}
           <View style={styles.titleBlock}>
             <Text style={styles.name}>{coin.name}</Text>
             <Text style={styles.symbol}>
@@ -207,6 +215,15 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     marginRight: 12,
     backgroundColor: '#f1f5f9',
+  },
+  logoPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoPlaceholderText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#475569',
   },
   titleBlock: {
     flex: 1,
