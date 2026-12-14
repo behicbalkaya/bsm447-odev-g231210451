@@ -2,6 +2,7 @@
   "expo": {
     "name": "Kripto Takip TL",
     "slug": "bsm447-odev-g231210451",
+    "owner": "behicbalkaya",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,6 +24,11 @@
     "plugins": [
       "expo-font",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "99e3a530-7421-457f-8101-cec1b70f7a25"
+      }
+    }
   }
 }
